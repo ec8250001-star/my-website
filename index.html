@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Ebrima's Website | English Quick Quiz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #6b7771;
+      --paper: #f5f4ef;
+      --card: #fffefa;
+      --green: #237b5b;
+      --green-dark: #185e45;
+      --mint: #e4f2e9;
+      --line: #e4e6df;
+      --orange: #e9a45b;
+      --red: #bd4d43;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    button { font: inherit; }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 25px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -0.03em; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      background: var(--green);
+      font-family: Georgia, serif;
+      font-size: 19px;
+    }
+
+    .top-note { color: var(--muted); font-size: 13px; font-weight: 650; }
+    main { flex: 1; display: grid; place-items: center; padding: 28px 24px 60px; }
+
+    .quiz-card {
+      width: min(100%, 680px);
+      padding: clamp(26px, 6vw, 56px);
+      border: 1px solid rgba(228, 230, 223, 0.9);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 24px 70px rgba(40, 56, 46, 0.08);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: appear 260ms ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kicker {
+      margin: 0 0 17px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; letter-spacing: -0.045em; }
+    h1 { max-width: 500px; font-size: clamp(42px, 8vw, 68px); line-height: 1.02; }
+    h1 span { color: var(--green); }
+    h2 { font-size: clamp(30px, 6vw, 42px); line-height: 1.12; }
+    .intro, .result-copy { max-width: 480px; margin: 18px 0 30px; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .intro strong { color: var(--ink); }
+
+    .start-meta { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 28px; }
+    .pill { padding: 9px 13px; border-radius: 999px; background: #f0f3ed; color: #48584f; font-size: 12px; font-weight: 750; }
+
+    .primary-button {
+      min-height: 52px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: var(--green);
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-button:focus-visible, .answer:focus-visible { outline: 3px solid #87c6a5; outline-offset: 3px; }
+    .primary-button:disabled { cursor: default; opacity: 0.72; transform: none; }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .question-count { font-size: 13px; color: var(--muted); font-weight: 750; }
+    .question-count strong { color: var(--ink); }
+    .timer {
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      display: grid;
+      place-items: center;
+      border: 4px solid var(--mint);
+      border-radius: 50%;
+      color: var(--green-dark);
+      font-size: 21px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+    .timer.urgent { border-color: #f8dfc7; color: var(--red); }
+
+    .progress-track { height: 6px; margin: -13px 0 30px; overflow: hidden; border-radius: 99px; background: #edf0e9; }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width 240ms ease; }
+    .question { margin: 0 0 23px; font-size: clamp(21px, 4vw, 27px); line-height: 1.4; letter-spacing: -0.025em; }
+    .answers { display: grid; gap: 11px; }
+    .answer {
+      width: 100%;
+      min-height: 57px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+    }
+    .answer:hover:not(:disabled) { border-color: #a8cbb5; background: #fbfdf9; transform: translateY(-1px); }
+    .answer:disabled { cursor: default; }
+    .answer.selected { border-color: var(--green); background: #edf7f0; }
+    .answer-letter {
+      width: 29px;
+      height: 29px;
+      flex: 0 0 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      color: var(--muted);
+      background: #f2f3ef;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .answer.selected .answer-letter { color: white; background: var(--green); }
+    .answer-text { font-size: 15px; font-weight: 650; }
+
+    .quiz-bottom { min-height: 58px; display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 21px; }
+    .feedback { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .feedback.good { color: var(--green-dark); font-weight: 750; }
+    .feedback.missed { color: var(--red); font-weight: 750; }
+    .next-button { min-height: 44px; padding: 0 17px; border-radius: 10px; }
+
+    .result-icon {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 23px;
+      border-radius: 22px;
+      background: var(--mint);
+      font-size: 32px;
+    }
+    .score-panel { display: flex; align-items: center; gap: 19px; margin: 26px 0; padding: 18px; border-radius: 16px; background: #f1f5ef; }
+    .score-number { color: var(--green); font-family: Georgia, serif; font-size: 42px; font-weight: 750; letter-spacing: -0.06em; white-space: nowrap; }
+    .score-caption { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .score-caption strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 15px; }
+    .result-copy { margin: 16px 0 24px; }
+
+    footer { padding: 0 24px 24px; color: #8a938c; text-align: center; font-size: 12px; }
+    .wave-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .wave-contact a { color: var(--green-dark); text-decoration: underline; text-underline-offset: 3px; }
+    .wave-logo { width: 18px; height: 18px; flex: 0 0 18px; color: var(--green); }
+
+    @media (max-width: 520px) {
+      .topbar { width: calc(100% - 32px); padding: 17px 0; }
+      .top-note { font-size: 11px; }
+      main { padding: 15px 14px 36px; }
+      .quiz-card { padding: 27px 21px; border-radius: 19px; }
+      .quiz-top { margin-bottom: 23px; }
+      .timer { width: 54px; height: 54px; flex-basis: 54px; }
+      .quiz-bottom { align-items: center; }
+      .feedback { max-width: 58%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="English Quick Quiz home">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span>English Quick Quiz</span>
+      </a>
+      <span class="top-note">A little practice goes a long way</span>
+    </header>
+
+    <main>
+      <section class="quiz-card" aria-live="polite">
+        <div class="view active" id="welcome-view">
+          <p class="kicker">Ready when you are</p>
+          <h1>This is <span>Ebrima's website.</span></h1>
+          <p class="intro">Take a quick English challenge. Choose the best answer before the timer runs out, then see how you did at the end.</p>
+          <div class="start-meta">
+            <span class="pill">10 questions</span>
+            <span class="pill">10 seconds each</span>
+            <span class="pill">Multiple choice</span>
+          </div>
+          <button class="primary-button" id="start-button" type="button">Start the quiz <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="view" id="quiz-view">
+          <div class="quiz-top">
+            <div class="question-count">QUESTION <strong id="question-number">1</strong> <span>OF 10</span></div>
+            <div class="timer" id="timer" role="timer" aria-label="10 seconds remaining">10</div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <h2 class="question" id="question-text"></h2>
+          <div class="answers" id="answers"></div>
+          <div class="quiz-bottom">
+            <p class="feedback" id="feedback" aria-live="polite">Choose one answer to continue.</p>
+            <button class="primary-button next-button" id="next-button" type="button" hidden>Next question →</button>
+          </div>
+        </div>
+
+        <div class="view" id="result-view">
+          <div class="result-icon" id="result-icon" aria-hidden="true">🏁</div>
+          <p class="kicker">Quiz complete</p>
+          <h2 id="result-heading">Your results are in!</h2>
+          <div class="score-panel">
+            <div class="score-number" id="score-number">0/10</div>
+            <div class="score-caption"><strong id="score-title">Your score</strong><span id="score-detail">Keep practicing and you’ll get even better.</span></div>
+          </div>
+          <p class="result-copy" id="result-copy"></p>
+          <button class="primary-button" id="restart-button" type="button">Try again <span aria-hidden="true">↻</span></button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wave-contact">
+        <svg class="wave-logo" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 9c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 4.8-2.4 7.2 0M3 14c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 4.8-2.4 7.2 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>Wave number:</span>
+        <a href="https://www.wave.com/" target="_blank" rel="noopener noreferrer">866129766 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div>Take your time to learn — one question at a time.</div>
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      { question: "Choose the correct word: “She ___ to school every morning.”", answers: ["go", "goes", "going", "gone"], correct: 1 },
+      { question: "Which word is closest in meaning to “rapid”?", answers: ["Quiet", "Careful", "Fast", "Late"], correct: 2 },
+      { question: "Choose the correctly spelled word.", answers: ["Beautifull", "Beautiful", "Beutiful", "Beautifal"], correct: 1 },
+      { question: "What is the past tense of “write”?", answers: ["Writed", "Written", "Wrote", "Writing"], correct: 2 },
+      { question: "Choose the correct article: “He ate ___ apple.”", answers: ["a", "an", "thee", "no article"], correct: 1 },
+      { question: "Which sentence is punctuated correctly?", answers: ["Where are you going.", "Where are you going?", "Where are you going,", "Where are you going!?"], correct: 1 },
+      { question: "What is the plural form of “child”?", answers: ["Childs", "Childes", "Children", "Childrens"], correct: 2 },
+      { question: "Choose the correct word: “The book is ___ the table.”", answers: ["on", "at", "by to", "into"], correct: 0 },
+      { question: "Which word is the opposite of “generous”?", answers: ["Kind", "Selfish", "Friendly", "Helpful"], correct: 1 },
+      { question: "Choose the correct sentence.", answers: ["They has finished their work.", "They have finished their work.", "They is finished their work.", "They finishing their work."], correct: 1 }
+    ];
+
+    const welcomeView = document.getElementById("welcome-view");
+    const quizView = document.getElementById("quiz-view");
+    const resultView = document.getElementById("result-view");
+    const timerElement = document.getElementById("timer");
+    const numberElement = document.getElementById("question-number");
+    const questionElement = document.getElementById("question-text");
+    const answersElement = document.getElementById("answers");
+    const feedbackElement = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    const progressBar = document.getElementById("progress-bar");
+    const progressTrack = document.querySelector(".progress-track");
+
+    let questionIndex = 0;
+    let score = 0;
+    let secondsLeft = 10;
+    let timerId = null;
+    let answered = false;
+
+    function showView(viewToShow) {
+      [welcomeView, quizView, resultView].forEach((view) => view.classList.toggle("active", view === viewToShow));
+    }
+
+    function startQuiz() {
+      questionIndex = 0;
+      score = 0;
+      showView(quizView);
+      showQuestion();
+    }
+
+    function showQuestion() {
+      clearInterval(timerId);
+      answered = false;
+      secondsLeft = 10;
+      const current = questions[questionIndex];
+      numberElement.textContent = String(questionIndex + 1);
+      questionElement.textContent = current.question;
+      answersElement.replaceChildren();
+      feedbackElement.textContent = "Choose one answer to continue.";
+      feedbackElement.className = "feedback";
+      nextButton.hidden = true;
+      progressBar.style.width = `${(questionIndex / questions.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(questionIndex));
+      updateTimer();
+
+      current.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span class="answer-text"></span>`;
+        button.querySelector(".answer-text").textContent = answer;
+        button.addEventListener("click", () => selectAnswer(index));
+        answersElement.append(button);
+      });
+
+      timerId = window.setInterval(() => {
+        secondsLeft -= 1;
+        updateTimer();
+        if (secondsLeft <= 0) {
+          clearInterval(timerId);
+          if (!answered) handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimer() {
+      timerElement.textContent = String(secondsLeft);
+      timerElement.setAttribute("aria-label", `${secondsLeft} seconds remaining`);
+      timerElement.classList.toggle("urgent", secondsLeft <= 3);
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerId);
+      const current = questions[questionIndex];
+      const buttons = answersElement.querySelectorAll(".answer");
+      buttons.forEach((button) => { button.disabled = true; });
+      buttons[selectedIndex].classList.add("selected");
+
+      if (selectedIndex === current.correct) {
+        score += 1;
+        feedbackElement.textContent = "That’s correct! Nice work.";
+        feedbackElement.className = "feedback good";
+      } else {
+        feedbackElement.textContent = `Not quite — the answer is ${current.answers[current.correct]}.`;
+        feedbackElement.className = "feedback missed";
+      }
+
+      nextButton.textContent = questionIndex === questions.length - 1 ? "See my results →" : "Next question →";
+      nextButton.hidden = false;
+      nextButton.focus();
+    }
+
+    function handleTimeout() {
+      answered = true;
+      answersElement.querySelectorAll(".answer").forEach((button) => { button.disabled = true; });
+      feedbackElement.textContent = `Time’s up! The answer is ${questions[questionIndex].answers[questions[questionIndex].correct]}.`;
+      feedbackElement.className = "feedback missed";
+      nextButton.textContent = questionIndex === questions.length - 1 ? "See my results →" : "Next question →";
+      nextButton.hidden = false;
+      nextButton.focus();
+    }
+
+    function goToNextQuestion() {
+      if (questionIndex === questions.length - 1) {
+        showResults();
+        return;
+      }
+      questionIndex += 1;
+      showQuestion();
+    }
+
+    function showResults() {
+      clearInterval(timerId);
+      showView(resultView);
+      progressBar.style.width = "100%";
+      progressTrack.setAttribute("aria-valuenow", String(questions.length));
+      document.getElementById("score-number").textContent = `${score}/${questions.length}`;
+      const percentage = score * 10;
+      document.getElementById("score-title").textContent = `${percentage}% correct`;
+
+      let title;
+      let message;
+      let icon;
+      if (score >= 8) {
+        title = "Excellent work!";
+        message = "You have a strong grasp of these English basics. Keep it up!";
+        icon = "🌟";
+      } else if (score >= 5) {
+        title = "Good effort!";
+        message = "You’re building solid skills. A little more practice will take you further.";
+        icon = "👏";
+      } else {
+        title = "Keep learning!";
+        message = "Every question is a chance to improve. Try again and see how much you can grow.";
+        icon = "📚";
+      }
+      document.getElementById("score-detail").textContent = title;
+      document.getElementById("result-copy").textContent = message;
+      document.getElementById("result-icon").textContent = icon;
+    }
+
+    document.getElementById("start-button").addEventListener("click", startQuiz);
+    document.getElementById("restart-button").addEventListener("click", startQuiz);
+    nextButton.addEventListener("click", goToNextQuestion);
+  </script>
+</body>
+</html>
